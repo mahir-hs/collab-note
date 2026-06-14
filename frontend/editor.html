@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CollabNote Editor</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a href="index.html">← Back</a>
+      <h2 id="doc-title">Loading...</h2>
+      <span id="presence">👤 1</span>
+    </header>
+    <div id="status" class="status">Connecting...</div>
+    <textarea id="editor" placeholder="Start typing..." disabled></textarea>
+  </div>
+  <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+  <script src="socket-client.js"></script>
+</body>
+</html>

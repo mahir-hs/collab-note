@@ -1,0 +1,47 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id         String   @id @default(uuid())
+  username   String   @unique
+  color      String   @default("#000000")
+  createdAt  DateTime @default(now()) @map("created_at")
+  operations DocumentOperation[]
+
+  @@map("users")
+}
+
+model Document {
+  id         String   @id @default(uuid())
+  title      String   @default("Untitled")
+  content    String   @default("")
+  version    Int      @default(0)
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+  operations DocumentOperation[]
+
+  @@map("documents")
+}
+
+model DocumentOperation {
+  id         String   @id @default(uuid())
+  documentId String   @map("document_id")
+  userId     String?  @map("user_id")
+  operation  Json
+  version    Int
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  document   Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([documentId])
+  @@index([documentId, version])
+  @@map("document_operations")
+}
