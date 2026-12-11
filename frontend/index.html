@@ -1,62 +1,13 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CollabNote</title>
-  <link rel="stylesheet" href="style.css" />
-</head>
-<body>
-  <div class="container">
-    <header>
-      <h1>CollabNote</h1>
-      <button id="new-doc-btn">+ New Document</button>
-    </header>
-    <div id="documents-list">
-      <p class="empty-state">Loading documents...</p>
-    </div>
-  </div>
-  <script>
-    const API = "http://localhost:3000/api/v1";
-
-    async function loadDocuments() {
-      const res = await fetch(`${API}/documents`);
-      const docs = await res.json();
-      const list = document.getElementById("documents-list");
-
-      if (docs.length === 0) {
-        list.innerHTML = '<p class="empty-state">No documents yet. Create one!</p>';
-        return;
-      }
-
-      list.innerHTML = docs.map(doc => `
-        <div class="doc-card" onclick="openDoc('${doc.id}')">
-          <h3>${doc.title}</h3>
-          <span>${new Date(doc.updatedAt).toLocaleString()}</span>
-        </div>
-      `).join("");
-    }
-
-    async function createDocument() {
-      const title = prompt("Document title:");
-      if (!title?.trim()) return;
-
-      const res = await fetch(`${API}/documents`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title }),
-      });
-
-      const doc = await res.json();
-      window.location.href = `editor.html?id=${doc.id}`;
-    }
-
-    function openDoc(id) {
-      window.location.href = `editor.html?id=${id}`;
-    }
-
-    document.getElementById("new-doc-btn").addEventListener("click", createDocument);
-    loadDocuments();
-  </script>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>CollabNote</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
 </html>
