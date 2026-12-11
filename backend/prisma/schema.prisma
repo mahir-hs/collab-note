@@ -41,7 +41,6 @@ model DocumentOperation {
   document   Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
   user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
 
-  @@index([documentId])
-  @@index([documentId, version])
+  @@unique([documentId, version])
   @@map("document_operations")
 }

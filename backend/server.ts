@@ -1,37 +1,29 @@
-import "dotenv/config";
-import http from "http";
-import { config } from "./src/config/env";
-import app from "./src/app";
-import { setupSocket } from "./src/socket/setup";
-import { prisma } from "./src/lib/prisma";
-import { disconnectRedis } from "./src/lib/redis";
+﻿import { config } from "./src/config/env";
+import { createServer } from "./src/createServer";
 
-const server = http.createServer(app);
-const io = setupSocket(server);
+async function main(): Promise<void> {
+  const { httpServer, close } = await createServer();
 
-async function start() {
-  server.listen(config.PORT, () => {
-    console.log(`[Server] Running on port ${config.PORT} (${config.NODE_ENV})`);
+  httpServer.listen(config.PORT, () => {
+    console.log(`[Server] Listening on port ${config.PORT} (${config.NODE_ENV})`);
   });
-}
 
-async function shutdown() {
-  console.log("[Server] Shutting down gracefully...");
-  io.close();
-  server.close(async () => {
-    await prisma.$disconnect();
-    await disconnectRedis();
-    console.log("[Server] Shutdown complete");
+  let shuttingDown = false;
+
+  async function shutdown(): Promise<void> {
+    if (shuttingDown) return;
+    shuttingDown = true;
+    console.log("[Server] Shutting down");
+    setTimeout(() => process.exit(1), 10000);
+    await close();
     process.exit(0);
-  });
+  }
 
-  setTimeout(() => {
-    console.error("[Server] Forced shutdown after timeout");
-    process.exit(1);
-  }, 10000);
+  process.on("SIGINT", shutdown);
+  process.on("SIGTERM", shutdown);
 }
 
-process.on("SIGTERM", shutdown);
-process.on("SIGINT", shutdown);
-
-start();
+main().catch((err) => {
+  console.error("[Server] Failed to start:", err);
+  process.exit(1);
+});

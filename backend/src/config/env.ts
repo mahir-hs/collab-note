@@ -1,28 +1,37 @@
 import "dotenv/config";
+import { z } from "zod";
 
-interface AppConfig {
-  NODE_ENV: "development" | "production" | "test";
-  PORT: number;
-  DATABASE_URL: string;
-  REDIS_HOST: string;
-  REDIS_PORT: number;
+const schema = z.object({
+  NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
+  PORT: z.coerce.number().int().min(0).default(3000),
+  DATABASE_URL: z.string().min(1),
+  TEST_DATABASE_URL: z.string().optional(),
+  REDIS_HOST: z.string().min(1),
+  REDIS_PORT: z.coerce.number().int().positive(),
+  JWT_SECRET: z.string().min(16),
+  CORS_ORIGIN: z.string().optional(),
+});
+
+const parsed = schema.safeParse(process.env);
+if (!parsed.success) {
+  const keys = [...new Set(parsed.error.issues.map((i) => i.path.join(".")))];
+  throw new Error(`Invalid environment variables: ${keys.join(", ")}`);
 }
 
-function validateEnv(): AppConfig {
-  const required = ["DATABASE_URL", "REDIS_HOST", "REDIS_PORT"];
+const env = parsed.data;
 
-  const missing = required.filter((key) => !process.env[key]);
-  if (missing.length > 0) {
-    throw new Error(`Missing environment variables: ${missing.join(", ")}`);
-  }
-
-  return {
-    NODE_ENV: (process.env.NODE_ENV as AppConfig["NODE_ENV"]) || "development",
-    PORT: parseInt(process.env.PORT || "3000", 10),
-    DATABASE_URL: process.env.DATABASE_URL!,
-    REDIS_HOST: process.env.REDIS_HOST!,
-    REDIS_PORT: parseInt(process.env.REDIS_PORT!, 10),
-  };
+if (env.NODE_ENV === "test") {
+  if (!env.TEST_DATABASE_URL) throw new Error("TEST_DATABASE_URL is required in test");
+  env.DATABASE_URL = env.TEST_DATABASE_URL;
+  process.env.DATABASE_URL = env.DATABASE_URL;
 }
 
-export const config = validateEnv();
+export const config = {
+  NODE_ENV: env.NODE_ENV,
+  PORT: env.PORT,
+  DATABASE_URL: env.DATABASE_URL,
+  REDIS_HOST: env.REDIS_HOST,
+  REDIS_PORT: env.REDIS_PORT,
+  JWT_SECRET: env.JWT_SECRET,
+  CORS_ORIGIN: env.CORS_ORIGIN || undefined,
+};

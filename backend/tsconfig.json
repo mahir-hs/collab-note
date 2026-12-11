@@ -2,13 +2,14 @@
   "compilerOptions": {
     "target": "ES2022",
     "module": "CommonJS",
-    "rootDir": "src",
+    "rootDir": ".",
     "outDir": "dist",
     "strict": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
-    "resolveJsonModule": true
+    "resolveJsonModule": true,
+    "types": ["node"]
   },
-  "include": ["src/**/*", "server.ts"],
-  "exclude": ["node_modules", "dist", "generated"]
+  "include": ["src", "server.ts", "tests", "vitest.config.mts"],
+  "exclude": ["node_modules", "dist"]
 }

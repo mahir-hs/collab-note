@@ -1,26 +1,35 @@
-import { Request, Response, NextFunction } from "express";
-import { AppError } from "../types/errors";
+﻿import type { Request, Response, NextFunction } from "express";
+import { AppError, ValidationError } from "../types/errors";
 
-export function errorHandler(
-  err: Error,
-  req: Request,
-  res: Response,
-  next: NextFunction
-): void {
-  console.error(`[Error] ${req.method} ${req.path}`, err);
+function isMalformedJson(err: unknown): boolean {
+  return typeof err === "object" && err !== null && "type" in err && err.type === "entity.parse.failed";
+}
 
-  if (err instanceof AppError) {
-    res.status(err.statusCode).json({
-      error: err.message,
-      code: err.code,
-    });
+function httpStatusOf(err: unknown): number | null {
+  if (typeof err !== "object" || err === null) return null;
+  const status = "status" in err ? err.status : "statusCode" in err ? err.statusCode : null;
+  return typeof status === "number" && status >= 400 && status < 500 ? status : null;
+}
+
+const CLIENT_ERRORS: Record<number, { error: string; code: string }> = {
+  413: { error: "Request body too large", code: "PAYLOAD_TOO_LARGE" },
+  415: { error: "Unsupported content type", code: "UNSUPPORTED_MEDIA_TYPE" },
+};
+
+export function errorHandler(err: unknown, req: Request, res: Response, _next: NextFunction): void {
+  const appError = isMalformedJson(err) ? new ValidationError("Malformed JSON body") : err;
+
+  if (appError instanceof AppError) {
+    res.status(appError.statusCode).json({ error: appError.message, code: appError.code });
     return;
   }
 
-  res.status(500).json({
-    error:
-      process.env.NODE_ENV === "production"
-        ? "Internal server error"
-        : err.message,
-  });
+  const status = httpStatusOf(err);
+  if (status !== null) {
+    res.status(status).json(CLIENT_ERRORS[status] ?? { error: "Invalid request", code: "VALIDATION_ERROR" });
+    return;
+  }
+
+  console.error(`[Error] ${req.method} ${req.path}`, err);
+  res.status(500).json({ error: "Internal server error", code: "INTERNAL_ERROR" });
 }

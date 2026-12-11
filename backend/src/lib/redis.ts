@@ -1,30 +1,41 @@
-import { createClient, RedisClientType } from "redis";
+﻿import { createClient, RedisClientType } from "redis";
+import { config } from "../config/env";
 
 let client: RedisClientType | null = null;
+let connecting: Promise<RedisClientType> | null = null;
 
-export async function getRedisClient(): Promise<RedisClientType> {
-  if (client?.isReady) {
-    return client;
-  }
+export function getRedisClient(): Promise<RedisClientType> {
+  if (connecting) return connecting;
 
-  client = createClient({
+  const created = createClient({
     socket: {
-      host: process.env.REDIS_HOST || "localhost",
-      port: parseInt(process.env.REDIS_PORT || "6379", 10),
+      host: config.REDIS_HOST,
+      port: config.REDIS_PORT,
       reconnectStrategy: (retries) => Math.min(retries * 100, 3000),
     },
   }) as RedisClientType;
+  created.on("error", (err) => console.error("[Redis] Error:", err.message));
 
-  client.on("error", (err) => console.error("[Redis] Error:", err));
-  client.on("reconnecting", () => console.warn("[Redis] Reconnecting..."));
-  client.on("ready", () => console.log("[Redis] Connected"));
-
-  await client.connect();
-  return client;
+  client = created;
+  connecting = created.connect().then(
+    () => created,
+    (err) => {
+      if (client === created) {
+        client = null;
+        connecting = null;
+      }
+      throw err;
+    },
+  );
+  return connecting;
 }
 
 export async function disconnectRedis(): Promise<void> {
-  if (client?.isOpen) {
-    await client.quit();
+  const current = client;
+  client = null;
+  connecting = null;
+  if (current?.isOpen) {
+    await current.quit();
   }
 }
+

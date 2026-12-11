@@ -1,4 +1,4 @@
-export class AppError extends Error {
+﻿export class AppError extends Error {
   constructor(
     public message: string,
     public statusCode: number,
@@ -19,12 +19,6 @@ export class NotFoundError extends AppError {
 export class ValidationError extends AppError {
   constructor(message: string) {
     super(message, 400, "VALIDATION_ERROR");
-  }
-}
-
-export class ConflictError extends AppError {
-  constructor(message: string) {
-    super(message, 409, "CONFLICT");
   }
 }
 
