@@ -9,17 +9,17 @@ to international employers.
 - [x] Database schema + connection
 - [x] Express server + REST API (CRUD documents)
 - [x] Socket.io integration
-- [ ] Frontend — document list + editor UI
-- [ ] Real-time sync — two tabs editing same document live
+- [x] Frontend — document list + editor UI
+- [x] Real-time sync — concurrent editing converges (operational transformation)
 
 ## Day 2 — Identity + Polish + React
-- [ ] User presence (who is viewing/editing)
-- [ ] Auth (simple JWT)
-- [ ] Migrate frontend to React
-- [ ] Conflict handling (operational transformation basics)
+- [x] User presence (who is viewing/editing)
+- [x] Auth (simple JWT, username only)
+- [x] Migrate frontend to React
+- [x] Conflict handling (server-ordered operational transformation)
 
-## Day 3 — Deploy + Production Readiness
-- [ ] Dockerfile for backend
-- [ ] Deploy to Railway (live URL)
-- [ ] README with architecture diagram
+## Day 3 — Production Readiness
+- [x] Dockerfile (built and run locally)
+- [ ] Deploy to AWS (yours)
+- [x] README with architecture diagram
 - [ ] Resume write-up bullet points

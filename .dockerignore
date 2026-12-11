@@ -1,0 +1,8 @@
+**/node_modules
+**/dist
+backend/generated
+backend/.env
+**/.env
+.git
+**/*.log
+backend/tests
