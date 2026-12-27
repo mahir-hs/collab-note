@@ -1,0 +1,14 @@
+{
+  "command": "preview",
+  "root": "D:/Personal/Projects/collabnote/site",
+  "configFile": "D:/Personal/Projects/collabnote/frontend/vite.site.config.ts",
+  "mode": "production",
+  "pid": 33524,
+  "startTime": "win32:639339660348831354",
+  "urls": {
+    "local": [
+      "http://localhost:4399/collab-note/"
+    ],
+    "network": []
+  }
+}

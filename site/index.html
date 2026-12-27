@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CollabNote: a real-time collaborative text editor</title>
+    <meta name="description" content="Type in two editors at once and watch them agree. CollabNote is a real-time collaborative editor built on operational transformation, and its sync engine runs live on this page." />
+    <meta name="theme-color" content="#c6f26b" />
+    <link rel="canonical" href="https://mahir-hs.github.io/collab-note/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://mahir-hs.github.io/collab-note/" />
+    <meta property="og:title" content="CollabNote: two people typing, one text" />
+    <meta property="og:description" content="Try the sync engine of a real-time collaborative editor in your browser." />
+    <meta property="og:image" content="https://mahir-hs.github.io/collab-note/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./main.ts"></script>
+  </head>
+  <body>
+    <a class="skip" href="#demo">Skip to the demo</a>
+    <header class="top">
+      <a class="brand" href="./"><img src="/icon.svg" alt="" width="30" height="30" />CollabNote</a>
+      <nav aria-label="Main">
+        <a class="nav-extra" href="#conflict">How it works</a>
+        <a class="nav-extra" href="#run">Run it</a>
+        <a href="https://github.com/mahir-hs/collab-note">GitHub</a>
+      </nav>
+    </header>
+
+    <main>
+      <div class="hero">
+        <h1><span>Two people typing.</span> <span>One text.</span></h1>
+        <p>CollabNote is a real-time collaborative editor. Everyone types at once, nobody waits, and every screen ends up the same.</p>
+        <p>Try it below. This page runs CollabNote's own sync engine. Only the network and the server are simulated.</p>
+      </div>
+
+      <section class="stage" id="demo" aria-label="Live demo">
+        <div class="desk desk-ana">
+          <label for="ana">Ana's screen</label>
+          <textarea id="ana" spellcheck="false" autocomplete="off"></textarea>
+        </div>
+        <div class="server">
+          <div class="server-head">
+            <p id="status" role="status">Both texts match</p>
+            <p id="version">Version 0</p>
+          </div>
+          <div class="controls">
+            <label for="latency">Round trip <output id="latency-value" for="latency">800 ms</output></label>
+            <input id="latency" type="range" min="0" max="3000" step="100" value="800" />
+            <button id="both" type="button">Type in both</button>
+            <button id="hold" type="button" aria-pressed="false">Hold the network</button>
+          </div>
+          <h2>What the server committed</h2>
+          <p id="empty">Nothing yet. Type in either screen to send the first edit.</p>
+          <ol id="log" reversed tabindex="0" aria-label="Committed edits, newest first"></ol>
+        </div>
+        <div class="desk desk-ben">
+          <label for="ben">Ben's screen</label>
+          <textarea id="ben" spellcheck="false" autocomplete="off"></textarea>
+        </div>
+      </section>
+
+      <section class="conflict" id="conflict">
+        <div class="intro">
+          <h2>Why typing together is hard</h2>
+          <p>An edit is a position and some text. By the time it reaches the server, someone else may have moved everything along.</p>
+        </div>
+        <ol class="moves">
+          <li><p>Both screens start with the same text.</p><code>meet at noon</code></li>
+          <li class="by-ana"><p>Ana adds a word at the start, position 0.</p><code><mark>Let's </mark>meet at noon</code></li>
+          <li class="by-ben"><p>At the same moment, Ben adds one at the end, position 12.</p><code>meet at noon<mark> sharp</mark></code></li>
+        </ol>
+        <div class="result">
+          <label class="switch"><input id="rebase" type="checkbox" role="switch" checked /><span>Adjust Ben's edit for Ana's</span></label>
+          <p id="outcome" aria-live="polite">Let's meet at noon sharp</p>
+          <p id="outcome-note"></p>
+        </div>
+      </section>
+
+      <section class="journey">
+        <h2>What happens to one keystroke</h2>
+        <ol>
+          <li><h3>Your screen</h3><p>The letter appears at once. The client sends it with the version it was based on, and holds later edits until the server answers.</p></li>
+          <li><h3>PostgreSQL</h3><p>The server locks the document's row, adjusts the edit for anything committed since, and saves it under the next version.</p></li>
+          <li><h3>Redis</h3><p>The committed edit passes through Redis to every server instance, so people on different servers can share a document.</p></li>
+          <li><h3>Everyone else</h3><p>Each client adjusts the edit for its own unsent typing and applies it. Your cursor stays where you left it.</p></li>
+        </ol>
+      </section>
+
+      <section class="run" id="run">
+        <div>
+          <h2>Run it yourself</h2>
+          <p>You need Node.js 22, PostgreSQL, and Docker for Redis. Fill in <code>backend/.env</code> before you run the migrations.</p>
+          <p>Then start <code>npm run dev</code> in both <code>backend</code> and <code>frontend</code>.</p>
+          <p><a href="https://github.com/mahir-hs/collab-note#quick-start">Read the full setup guide</a></p>
+        </div>
+        <div class="terminal">
+          <pre tabindex="0" id="commands">git clone https://github.com/mahir-hs/collab-note.git
+cd collab-note
+docker compose up -d
+cp backend/.env.example backend/.env
+cd backend &amp;&amp; npm install
+npx prisma migrate deploy
+cd ../frontend &amp;&amp; npm install</pre>
+          <button id="copy" type="button">Copy commands</button>
+        </div>
+      </section>
+
+      <section class="limits">
+        <h2>What it doesn't do yet</h2>
+        <ul>
+          <li><strong>Passwords.</strong> You log in with a username only, so it suits demos, not real users.</li>
+          <li><strong>Permissions.</strong> Anyone logged in can edit or delete any document.</li>
+          <li><strong>Offline editing.</strong> Edits that haven't reached the server can be lost when you reconnect. The editor tells you when that happens.</li>
+          <li><strong>History cleanup.</strong> Every edit is kept, so the operations table keeps growing.</li>
+        </ul>
+      </section>
+    </main>
+
+    <footer>
+      <p>Built by <a href="https://github.com/mahir-hs">Mahir Hasan Sifat</a></p>
+      <p><a href="https://github.com/mahir-hs/collab-note">Source code</a> <a href="https://github.com/mahir-hs/collab-note/blob/main/ARCHITECTURE.md">Architecture</a></p>
+    </footer>
+  </body>
+</html>

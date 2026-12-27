@@ -12,6 +12,7 @@ Real-time collaborative note editor. Multiple users can edit the same document s
 ## Project Structure
 - `backend/` — Node.js API + WebSocket server (TypeScript, Prisma); `backend/src/ot` is shared with the frontend
 - `frontend/` — React client
+- `site/` — GitHub Pages site with a live demo; built with `npm run build:site` in `frontend/`
 - `docker-compose.yml` — Redis only
 - `Dockerfile` — production image (serves API and built frontend)
 

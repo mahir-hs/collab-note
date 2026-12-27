@@ -2,6 +2,8 @@
 
 A real-time collaborative plain-text editor. Several users can edit the same document at once and see each other's changes and presence live. The server decides the order of edits (operational transformation); clients edit optimistically and rebase against that order.
 
+**[Try the live demo](https://mahir-hs.github.io/collab-note/)**: two editors running this repo's sync engine in your browser, with a simulated server and network.
+
 ## Architecture
 
 ```mermaid
@@ -79,6 +81,10 @@ cd frontend && npm test
 ```
 
 Integration tests use a real PostgreSQL database named `collabnote_test` (set `TEST_DATABASE_URL` in `backend/.env`; the database must exist, migrations are applied by the test setup) and the running Redis. Frontend tests run in jsdom and need no services.
+
+## Project page
+
+`site/` is the GitHub Pages site. It imports the OT code from `backend/src/ot`, so the demo always runs the current engine. `npm run build:site` in `frontend/` builds it, and `.github/workflows/pages.yml` deploys it on push to `main`.
 
 ## API
 
